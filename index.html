@@ -51,11 +51,6 @@
             backdrop-filter: blur(10px);
         }
         .card p { font-size: 0.95rem; opacity: 0.85; line-height: 1.6; }
-        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
-        .btn { padding: 12px; text-align: center; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 0.85rem; transition: 0.3s; cursor: pointer; }
-        .btn-main { background: var(--primary); color: #0f172a; }
-        .btn-pdf { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); }
-        .btn:hover { opacity: 0.8; transform: scale(1.02); }
         .tag { font-size: 0.65rem; background: var(--accent); padding: 4px 10px; border-radius: 4px; font-weight: bold; margin-bottom: 12px; display: inline-block; }
         footer { text-align: center; padding: 80px 20px; opacity: 0.6; font-size: 0.8rem; }
 
@@ -100,6 +95,7 @@
             gap: 10px;
             margin-bottom: 10px;
         }
+        .data-row-3 { grid-template-columns: 1fr 1fr 1fr; }
         .data-row:last-child { margin-bottom: 0; }
         .data-box {
             background: rgba(255, 255, 255, 0.04);
@@ -107,8 +103,16 @@
             border-radius: 8px;
             border: 1px solid rgba(255,255,255,0.08);
         }
-        .data-box label { display: block; font-size: 0.65rem; opacity: 0.5; margin-bottom: 4px; text-transform: uppercase; }
+        .data-box label { display: block; font-size: 0.62rem; opacity: 0.5; margin-bottom: 4px; text-transform: uppercase; }
         .data-box span { font-size: 0.95rem; font-weight: bold; color: var(--primary); }
+        .data-row-3 .data-box span { font-size: 0.85rem; }
+        .alt-baslik {
+            font-size: 0.68rem;
+            opacity: 0.55;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 18px 0 8px;
+        }
         .not-metni { font-size: 0.72rem; opacity: 0.5; margin-top: 16px; line-height: 1.5; }
         .yenile-btn {
             margin-top: 16px; width: 100%; padding: 11px; border-radius: 8px;
@@ -144,24 +148,35 @@
         <section id="canli-kontrol">
             <h2 class="section-title">Canlı Yangın Kontrolü</h2>
             <div class="card">
-                <p style="margin-bottom: 0;">Aşağıdaki panel, Kazdağı çalışma alanını NASA FIRMS'in güncel uydu verisiyle otomatik olarak kontrol eder.</p>
+                <p style="margin-bottom: 0;">Aşağıdaki panel, Kazdağı çalışma alanını üç ayrı uydunun güncel verisiyle ve o anki hava koşullarıyla birlikte otomatik olarak kontrol eder.</p>
 
                 <div class="live-panel" id="kazdagi-panel">
                     <h4 class="live-title" id="kazdagi-baslik"><div class="pulse-dot"></div> Canlı Yangın Kontrolü</h4>
                     <div class="data-row">
                         <div class="data-box"><label>Durum</label><span id="kazdagi-durum">Bekleniyor…</span></div>
-                        <div class="data-box"><label>Sıcak Nokta</label><span id="kazdagi-sayi">-</span></div>
+                        <div class="data-box"><label>Toplam Sıcak Nokta</label><span id="kazdagi-sayi">-</span></div>
                     </div>
-                    <div class="data-row">
+
+                    <p class="alt-baslik">Uydu Bazında Tespit</p>
+                    <div class="data-row data-row-3">
+                        <div class="data-box"><label>S-NPP</label><span id="kazdagi-snpp">-</span></div>
+                        <div class="data-box"><label>NOAA-20</label><span id="kazdagi-noaa20">-</span></div>
+                        <div class="data-box"><label>NOAA-21</label><span id="kazdagi-noaa21">-</span></div>
+                    </div>
+
+                    <p class="alt-baslik">Anlık Hava Durumu</p>
+                    <div class="data-row data-row-3">
+                        <div class="data-box"><label>Sıcaklık</label><span id="kazdagi-sicaklik">-</span></div>
+                        <div class="data-box"><label>Nem</label><span id="kazdagi-nem">-</span></div>
+                        <div class="data-box"><label>Rüzgar</label><span id="kazdagi-ruzgar">-</span></div>
+                    </div>
+
+                    <div class="data-row" style="margin-top: 10px;">
                         <div class="data-box" style="grid-column: span 2;"><label>Son Kontrol</label><span id="kazdagi-zaman" style="font-size:0.8rem;">-</span></div>
                     </div>
                     <button class="yenile-btn" id="kazdagi-yenile-btn" onclick="checkKazdagiFireStatus()">Şimdi Kontrol Et</button>
                 </div>
-                <p class="not-metni">Kaynak: NASA FIRMS (VIIRS_SNPP_NRT). Bu gösterge bir erken tespit sinyalidir; kesin bir yangın teyidi değildir ve resmî afet bilgisi yerine geçmez. Sayfa açık kaldığı sürece 5 dakikada bir otomatik yenilenir.</p>
-
-                <div class="btn-group">
-                    <a href="Kazdagi.pdf" target="_blank" class="btn btn-pdf" style="grid-column: span 2;">Proje Raporu (PDF)</a>
-                </div>
+                <p class="not-metni">Kaynak: NASA FIRMS (VIIRS S-NPP, NOAA-20, NOAA-21) ve Open-Meteo (hava durumu). Bu gösterge bir erken tespit sinyalidir; kesin bir yangın teyidi değildir ve resmî afet bilgisi yerine geçmez. Sayfa açık kaldığı sürece 5 dakikada bir otomatik yenilenir.</p>
             </div>
         </section>
 
@@ -201,6 +216,12 @@
             const sayiEl = document.getElementById('kazdagi-sayi');
             const zamanEl = document.getElementById('kazdagi-zaman');
             const btn = document.getElementById('kazdagi-yenile-btn');
+            const snppEl = document.getElementById('kazdagi-snpp');
+            const noaa20El = document.getElementById('kazdagi-noaa20');
+            const noaa21El = document.getElementById('kazdagi-noaa21');
+            const sicaklikEl = document.getElementById('kazdagi-sicaklik');
+            const nemEl = document.getElementById('kazdagi-nem');
+            const ruzgarEl = document.getElementById('kazdagi-ruzgar');
 
             btn.disabled = true;
             durumEl.innerText = "Kontrol ediliyor…";
@@ -223,6 +244,23 @@
                     setDurumRengi("sakin");
                     sayiEl.innerText = "0";
                 }
+
+                // YENİ: uydu bazında dökülüm
+                if (data.satellites) {
+                    const uyduDegeri = (ad) =>
+                        data.satellites[ad] && data.satellites[ad].ok ? data.satellites[ad].count : "-";
+                    snppEl.innerText = uyduDegeri("S-NPP");
+                    noaa20El.innerText = uyduDegeri("NOAA-20");
+                    noaa21El.innerText = uyduDegeri("NOAA-21");
+                }
+
+                // YENİ: anlık hava durumu
+                if (data.weather && data.weather.ok) {
+                    sicaklikEl.innerText = Math.round(data.weather.sicaklikC) + "°C";
+                    nemEl.innerText = "%" + Math.round(data.weather.nemYuzde);
+                    ruzgarEl.innerText = Math.round(data.weather.ruzgarKmh) + " km/sa";
+                }
+
                 zamanEl.innerText = new Date(data.checkedAt).toLocaleString('tr-TR');
             } catch (error) {
                 durumEl.innerText = "Kontrol Edilemedi";
