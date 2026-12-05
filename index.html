@@ -174,7 +174,7 @@
                     <div class="data-row" style="margin-top: 10px;">
                         <div class="data-box" style="grid-column: span 2;"><label>Son Kontrol</label><span id="kazdagi-zaman" style="font-size:0.8rem;">-</span></div>
                     </div>
-                    <button class="yenile-btn" id="kazdagi-yenile-btn" onclick="checkKazdagiFireStatus()">Şimdi Kontrol Et</button>
+                    <button class="yenile-btn" id="kazdagi-yenile-btn" onclick="checkKazdagiFireStatus(true)">Şimdi Kontrol Et</button>
                 </div>
                 <p class="not-metni">Kaynak: NASA FIRMS (VIIRS S-NPP, NOAA-20, NOAA-21) ve Open-Meteo (hava durumu). Bu gösterge bir erken tespit sinyalidir; kesin bir yangın teyidi değildir ve resmî afet bilgisi yerine geçmez. Sayfa açık kaldığı sürece 5 dakikada bir otomatik yenilenir.</p>
             </div>
@@ -211,7 +211,7 @@
             document.getElementById('kazdagi-baslik').style.color = r.hex;
         }
 
-        async function checkKazdagiFireStatus() {
+        async function checkKazdagiFireStatus(manuelTiklama = false) {
             const durumEl = document.getElementById('kazdagi-durum');
             const sayiEl = document.getElementById('kazdagi-sayi');
             const zamanEl = document.getElementById('kazdagi-zaman');
@@ -228,7 +228,15 @@
             setDurumRengi("uyari");
 
             try {
-                const response = await fetch(KAZDAGI_API_URL);
+                // "Şimdi Kontrol Et" butonuna manuel basıldığında, hem tarayıcının
+                // hem de Worker'ın 5 dakikalık önbelleğini atlamak için adrese
+                // benzersiz bir sorgu parametresi (zaman damgası) ekliyoruz.
+                // Aksi halde aynı 5 dakikalık pencere içinde buton defalarca
+                // basılsa da önbellekten AYNI eski "Son Kontrol" saati dönerdi.
+                const istekUrl = manuelTiklama
+                    ? `${KAZDAGI_API_URL}/?t=${Date.now()}`
+                    : KAZDAGI_API_URL;
+                const response = await fetch(istekUrl, { cache: "no-store" });
                 const data = await response.json();
 
                 if (!data.ok) {
